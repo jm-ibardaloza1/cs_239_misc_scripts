@@ -1,0 +1,42 @@
+#!/bin/bash
+#SBATCH --partition=gpu		#batch-deter for CPU needs | gpu for GPU needs
+#SBATCH --job-name=jm-pytorch-build  #MODIFY TO MEANINGFUL NAME
+#SBATCH --nodes=1			#Put number of nodes needed here | max = 4 for batch-deter, max = 1 for gpu
+#SBATCH --ntasks-per-node=6		#Put number of cores per node | max = 6
+#SBATCH --cpus-per-task=2		#Put number of CPUs per task here | max = 6
+#SBATCH --output=out.log		#MODIFY TO MEANINGFUL NAME
+
+module load gcc/11.3.0
+module load cuda/12.4.1
+module load cmake/3.28.3
+
+cd /home/jcibardaloza/cs239
+source venv/bin/activate
+
+export CMAKE_PREFIX_PATH=$(dirname $(which python))
+export USE_CUDA=1
+export TORCH_CUDA_ARCH_LIST="8.0"
+export LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:$LIBRARY_PATH
+export CUDA_HOME=/opt/cuda/12.4.1
+export CPATH=$CUDA_HOME/include
+export PATH=$CUDA_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
+export MAX_JOBS=2
+export USE_CUDA=1
+export USE_NINJA=1
+export USE_DISTRIBUTED=0
+export USE_KINETO=1
+export USE_XPU=0
+#MODIFY TO YOUR STAGING DIRECTORY
+cd pytorch
+# rm out.log				#OPTIONAL LINE to clear old out.log file.
+
+# module load conda			#Load conda
+# source activate base		#Set conda environment to base env
+
+# #Set conda environment to your env. MODIFY THIS LINE TO REFLECT YOUR ENV.
+# conda activate /home/jcibardaloza/jcibardaloza-env
+
+export BUILD_VERSION=2.9.0
+# python3 setup.py clean
+srun python3 setup.py develop			#MODIFY THIS LINE AFTER srun. Set this to your job's execution command. For example, srun python3 pi.py if you want to run the sample pi.py instead of prime.py.
